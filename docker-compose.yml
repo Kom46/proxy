@@ -1,0 +1,88 @@
+services:
+  squid:
+    build: ./squid
+    restart: unless-stopped
+    environment:
+      - PROXY_USER=${PROXY_USER}
+      - PROXY_PASSWORD=${PROXY_PASSWORD}
+    ports:
+      - "${SQUID_HTTP_PORT}:3128"
+      - "${SQUID_HTTPS_PORT}:3129"
+    volumes:
+      - squid_cache:/var/spool/squid
+      - squid_logs:/var/log/squid
+    networks:
+      - proxy_net
+
+  socks5:
+    image: serjs/go-socks5-proxy
+    restart: unless-stopped
+    environment:
+      - PROXY_USER=${PROXY_USER}
+      - PROXY_PASSWORD=${PROXY_PASSWORD}
+    ports:
+      - "${SOCKS5_PORT}:1080"
+    networks:
+      - proxy_net
+
+  mtproto:
+    image: 9seconds/mtg:2
+    restart: unless-stopped
+    # Command: run <secret> [--telegram-proxy-tag <TAG>]
+    # If you have an MTPROTO_TAG, append: --telegram-proxy-tag <your_tag>
+    # 9seconds/mtg:2 is a scratch image (no shell), so no conditional expansion here.
+    command: ["run", "${MTPROTO_SECRET}", "--bind", "0.0.0.0:3443"]
+    ports:
+      - "${MTPROTO_PORT:-8443}:3443"
+    networks:
+      - proxy_net
+
+  xray:
+    build: ./xray
+    restart: unless-stopped
+    environment:
+      - XRAY_UUID=${XRAY_UUID}
+      - XRAY_PORT=${XRAY_PORT:-443}
+      - XRAY_REALITY_PRIVATE_KEY=${XRAY_REALITY_PRIVATE_KEY}
+      - XRAY_REALITY_PUBLIC_KEY=${XRAY_REALITY_PUBLIC_KEY}
+      - XRAY_REALITY_SHORT_ID=${XRAY_REALITY_SHORT_ID}
+      - XRAY_REALITY_SNI=${XRAY_REALITY_SNI:-www.google.com}
+      - XRAY_REALITY_DEST=${XRAY_REALITY_DEST:-www.google.com:443}
+    ports:
+      - "${XRAY_PORT:-443}:443"
+    networks:
+      - proxy_net
+
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=UTC
+      - SERVERURL=auto
+      - SERVERPORT=${WG_PORT}
+      - PEERS=${WG_PEERS}
+      - PEERDNS=auto
+      - INTERNAL_SUBNET=${WG_SUBNET}
+      - ALLOWEDIPS=0.0.0.0/0,::/0
+    volumes:
+      - ./wireguard/config:/config
+      - /lib/modules:/lib/modules:ro
+    ports:
+      - "${WG_PORT}:51820/udp"
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    networks:
+      - proxy_net
+
+volumes:
+  squid_cache:
+  squid_logs:
+
+networks:
+  proxy_net:
+    driver: bridge
