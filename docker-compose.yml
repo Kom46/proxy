@@ -26,12 +26,11 @@ services:
       - proxy_net
 
   mtproto:
-    image: 9seconds/mtg:2
+    build: ./mtg
     restart: unless-stopped
-    # Command: run <secret> [--telegram-proxy-tag <TAG>]
-    # If you have an MTPROTO_TAG, append: --telegram-proxy-tag <your_tag>
-    # 9seconds/mtg:2 is a scratch image (no shell), so no conditional expansion here.
-    command: ["run", "${MTPROTO_SECRET}", "--bind", "0.0.0.0:3443"]
+    environment:
+      - MTPROTO_SECRET=${MTPROTO_SECRET}
+      - MTPROTO_TAG=${MTPROTO_TAG:-}
     ports:
       - "${MTPROTO_PORT:-8443}:3443"
     networks:
