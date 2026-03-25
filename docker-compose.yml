@@ -5,12 +5,14 @@ services:
     environment:
       - PROXY_USER=${PROXY_USER}
       - PROXY_PASSWORD=${PROXY_PASSWORD}
+      - SQUID_TLS_CN=${SQUID_TLS_CN:-squid-proxy}
     ports:
       - "${SQUID_HTTP_PORT}:3128"
       - "${SQUID_HTTPS_PORT}:3129"
     volumes:
       - squid_cache:/var/spool/squid
       - squid_logs:/var/log/squid
+      - squid_tls:/etc/squid/ssl
     networks:
       - proxy_net
 
@@ -93,6 +95,7 @@ services:
 volumes:
   squid_cache:
   squid_logs:
+  squid_tls:
   fail2ban_data:
 
 networks:
