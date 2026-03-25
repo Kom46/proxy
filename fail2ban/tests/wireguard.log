@@ -1,0 +1,8 @@
+# Lines that SHOULD match (invalid handshake initiations)
+Mar 25 12:00:00 myhost kernel: wireguard: wg0: Invalid initiation message from 203.0.113.1:45678
+Mar 25 12:00:01 myhost kernel: wireguard: wg0: Invalid initiation message from 198.51.100.2:23456
+Mar 25 12:00:02 myhost kernel: wireguard: wg0: Invalid initiation message from 203.0.113.5:11111
+Mar 25 12:00:03 myhost kernel: wireguard: wg0: Invalid initiation message from 185.220.101.10:54321
+# Lines that should NOT match (normal WireGuard events)
+Mar 25 12:00:04 myhost kernel: wireguard: wg0: Receiving keepalive packet from peer 1 (10.8.0.2:34567)
+Mar 25 12:01:00 myhost kernel: wireguard: wg0: Handshake for peer 2 (10.8.0.3:45678) did not complete after 5 seconds, retrying

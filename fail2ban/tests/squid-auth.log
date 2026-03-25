@@ -1,0 +1,8 @@
+# Lines that SHOULD match (HTTP 407 — failed proxy auth)
+1711234567.123     12 192.168.1.100 TCP_DENIED/407 1500 GET http://example.com/ - HIER_NONE/- text/html
+1711234567.456      8 10.0.0.5 TCP_DENIED/407 1200 GET http://other.com/ - HIER_NONE/- text/html
+1711234568.789      6 172.16.0.3 TCP_DENIED/407 980 CONNECT ssl.example.com:443 - HIER_NONE/- -
+# Lines that should NOT match (successful and other statuses)
+1711234569.000      5 10.0.0.2 TCP_MISS/200 2048 GET http://example.com/page - HIER_DIRECT/93.184.216.34 text/html
+1711234570.000     15 192.168.1.50 TCP_MISS/302 512 GET http://redirect.com/ - HIER_DIRECT/1.2.3.4 text/html
+1711234571.000      3 10.0.0.9 TCP_DENIED/403 800 GET http://blocked.com/ - HIER_NONE/- text/html

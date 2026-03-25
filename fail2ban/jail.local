@@ -1,0 +1,28 @@
+[DEFAULT]
+bantime  = 1h
+findtime = 10m
+maxretry = 5
+banaction = iptables-multiport
+banaction_allports = iptables-allports
+backend = auto
+
+[squid-auth]
+enabled  = true
+port     = 3128,3129
+filter   = squid-auth
+logpath  = /var/log/squid/access.log
+maxretry = 5
+findtime = 5m
+bantime  = 1h
+
+[wireguard]
+enabled   = true
+port      = 51820
+protocol  = udp
+filter    = wireguard
+# Host /var/log is mounted at /var/log/host
+# Debian/Ubuntu: kern.log  |  RHEL/Arch: messages
+logpath   = /var/log/host/kern.log
+maxretry  = 10
+findtime  = 1m
+bantime   = 10m

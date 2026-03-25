@@ -78,9 +78,22 @@ services:
     networks:
       - proxy_net
 
+  fail2ban:
+    build: ./fail2ban
+    restart: unless-stopped
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - squid_logs:/var/log/squid:ro
+      - /var/log:/var/log/host:ro
+      - fail2ban_data:/var/lib/fail2ban
+
 volumes:
   squid_cache:
   squid_logs:
+  fail2ban_data:
 
 networks:
   proxy_net:
